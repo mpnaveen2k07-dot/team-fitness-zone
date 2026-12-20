@@ -36,12 +36,25 @@ var qz=$('quiz');
 if(qz){var Q=[{t:'What do you want most?',o:['Lose fat','Build muscle','Get fit and healthy','Yoga and flexibility']},{t:'How is your gym experience?',o:['Never been to a gym','A few months','Over a year']},{t:'When can you train?',o:['Early morning','Daytime','Evening','Late night']}],
  R={'Lose fat':['Fat loss plan','Cardio and aerobics, with guided weight training so you keep muscle while the fat comes off.'],'Build muscle':['Muscle gain plan','A trainer-built weight training split on the imported machines, with diet guidance for your protein and calories.'],'Get fit and healthy':['General fitness plan','Full floor access with a balanced mix of weights, cardio and group sessions.'],'Yoga and flexibility':['Yoga and flexibility plan','Yoga and aerobics sessions to build mobility, balance and stamina.']},
  st=0,an=[];
- var draw=function(){if(st>=Q.length){var r=R[an[0]];qz.innerHTML='<div class="rec"><h3>'+r[0]+'</h3><p>'+r[1]+' Beginners get extra attention from the trainers.</p><div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+wa('Hi Fitness Zone, I took the plan quiz. Goal: '+an[0]+'. Experience: '+an[1]+'. Time: '+an[2]+'. I want a free trial.')+'">Book this plan on WhatsApp</a><a class="btn ghost" href="contact.html#join">Use the form</a></div><button class="link" id="rs" type="button">Start again</button></div>';$('rs').addEventListener('click',function(){st=0;an=[];draw()});return}
+ var draw=function(){if(st>=Q.length){var r=R[an[0]];qz.innerHTML='<div class="rec"><h3>'+r[0]+'</h3><p>'+r[1]+' Beginners get extra attention from the trainers.</p><div class="acts"><a class="btn" target="_blank" rel="noopener" href="'+wa('Hi Fitness Zone, I took the plan quiz. Goal: '+an[0]+'. Experience: '+an[1]+'. Time: '+an[2]+'. I want to visit and join.')+'">Ask about this plan</a><a class="btn ghost" href="plans.html">See plans</a></div><button class="link" id="rs" type="button">Start again</button></div>';$('rs').addEventListener('click',function(){st=0;an=[];draw()});return}
  var q=Q[st];qz.innerHTML='<div class="bar"><i style="width:'+(st/Q.length*100)+'%"></i></div><div class="q"><h3>'+q.t+'</h3><div class="opts">'+q.o.map(function(o){return '<button class="opt" type="button">'+o+'</button>'}).join('')+'</div></div>';
  qz.querySelectorAll('.opt').forEach(function(b){b.addEventListener('click',function(){an.push(b.textContent);st++;draw()})})};draw()}
 /* join form */
 var jf=$('jf');
-if(jf)jf.addEventListener('submit',function(e){e.preventDefault();window.open(wa('Hi Fitness Zone, I am '+$('n').value+'. My goal is '+$('g').value+' and I prefer the '+$('t').value.toLowerCase()+' slot. I would like a free trial.'),'_blank','noopener')});
+if(jf)jf.addEventListener('submit',function(e){e.preventDefault();window.open(wa('Hi Fitness Zone, I am '+$('n').value+'. My goal is '+$('g').value+' and I prefer the '+$('t').value.toLowerCase()+' slot. I would like to book a visit.'),'_blank','noopener')});
 /* tilt */
 if(matchMedia('(hover:hover)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches)document.querySelectorAll('.tile').forEach(function(t){t.addEventListener('mousemove',function(e){var r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform='perspective(600px) rotateY('+x*14+'deg) rotateX('+-y*14+'deg)'});t.addEventListener('mouseleave',function(){t.style.transform=''})});
+})();
+(function(){
+var pd=document.getElementById('pd');if(!pd)return;
+var D=JSON.parse(pd.textContent),cur='ind',L=document.getElementById('plist'),N={ind:'Individual',cou:'Couple',team:'Team of 5'};
+var f=function(n){return '\u20B9'+Math.round(n).toLocaleString('en-IN')};
+function wa(m){return 'https://wa.me/918438530898?text='+encodeURIComponent(m)}
+function draw(){var p=D[cur].people,rs=D[cur].rows,pm=rs.map(function(r){return r[1]/p/r[2]}),mn=Math.min.apply(null,pm);
+ L.innerHTML=rs.map(function(r,i){var sub=(p>1?f(r[1]/p)+' per person. ':'')+(r[2]>1?f(pm[i])+(p>1?' per person per month':' per month'):'Pay month by month');
+  var tag=pm[i]===mn&&rs.length>1?'<span class="tag">Lowest per month</span>':'';
+  var msg='Hi Fitness Zone, I want the '+N[cur]+' plan for '+r[0]+' ('+f(r[1])+'). Please share the joining details.';
+  return '<div class="pr"><div><h3>'+r[0]+tag+'</h3><small>'+sub+'</small></div><div class="pp"><b>'+f(r[1])+'</b>'+(p>1?'<small>for '+p+' members</small>':'')+'</div><a class="btn" target="_blank" rel="noopener" href="'+wa(msg)+'">Join this plan</a></div>'}).join('')}
+document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){cur=b.dataset.k;document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b)});draw()})});
+draw();
 })();
